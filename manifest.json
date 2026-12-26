@@ -1,0 +1,190 @@
+{
+  "id": "zerlaxv1.mihon-bridge",
+  "name": "Mihon bridge",
+  "description": "Reads manga from Mihon extensions. Pick extensions on the page of the connection, then pick Mihon bridge under Read from.",
+  "publisher": "Zerlaxv1",
+  "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://github.com/Zerlaxv1/caye-mihon-bridge",
+  "source": "https://github.com/Zerlaxv1/caye-mihon-bridge",
+  "changelog": "https://github.com/Zerlaxv1/caye-mihon-bridge/releases",
+  "sdk": "^1.0.0",
+  "backend": "backend.js",
+  "resourceClass": "ordinary",
+  "dataVersion": 1,
+  "icon": "assets/icon.svg",
+  "languages": [
+    "mul"
+  ],
+  "tags": [
+    "manga",
+    "reader"
+  ],
+  "permissions": [
+    "http:connection",
+    "network.private",
+    "secrets.read",
+    "cache",
+    "records",
+    "api.read",
+    "api.actions"
+  ],
+  "providers": [
+    {
+      "id": "zerlaxv1.mihon-bridge:source",
+      "name": "Mihon bridge",
+      "methods": [
+        "source.search",
+        "source.read",
+        "source.list",
+        "source.find",
+        "source.resolve",
+        "action.run"
+      ],
+      "kinds": [
+        "caye.manga:chapter"
+      ],
+      "connectionScopes": [
+        "server"
+      ],
+      "requiresConnection": true
+    },
+    {
+      "id": "zerlaxv1.mihon-bridge:relay",
+      "name": "Mihon bridge pages",
+      "methods": [
+        "action.run"
+      ],
+      "kinds": [],
+      "connectionScopes": []
+    }
+  ],
+  "kinds": [],
+  "connectionFields": [
+    {
+      "id": "url",
+      "label": "Suwayomi address",
+      "kind": "url",
+      "required": true,
+      "hint": "As seen from the Caye server, such as http://127.0.0.1:4567. Everything else is set after connecting."
+    },
+    {
+      "id": "username",
+      "label": "Username",
+      "kind": "text",
+      "required": false,
+      "hint": "Only if your Suwayomi has a password."
+    },
+    {
+      "id": "password",
+      "label": "Password",
+      "kind": "secret",
+      "required": false
+    }
+  ],
+  "releaseNotes": "First public version.",
+  "surfaces": [
+    {
+      "id": "settings",
+      "name": "Mihon extensions",
+      "placement": "connection_details",
+      "uiMode": "trusted",
+      "asset": "assets/panel.mjs"
+    },
+    {
+      "id": "window",
+      "name": "Covers when choosing a title",
+      "placement": "page",
+      "uiMode": "trusted",
+      "asset": "assets/panel.mjs"
+    }
+  ],
+  "actions": [
+    {
+      "id": "zerlaxv1.mihon-bridge:panel",
+      "name": "Mihon bridge pages",
+      "providerId": "zerlaxv1.mihon-bridge:source",
+      "target": "none",
+      "inputFields": [
+        {
+          "id": "op",
+          "label": "Operation",
+          "kind": "text",
+          "scope": "shared",
+          "required": true,
+          "sortable": false,
+          "filterable": false
+        },
+        {
+          "id": "data",
+          "label": "Data",
+          "kind": "text",
+          "scope": "shared",
+          "required": false,
+          "sortable": false,
+          "filterable": false
+        },
+        {
+          "id": "connectionId",
+          "label": "Connection",
+          "kind": "text",
+          "scope": "shared",
+          "required": false,
+          "sortable": false,
+          "filterable": false
+        }
+      ],
+      "resultFields": [],
+      "durable": false,
+      "permissions": [
+        "http:connection",
+        "network.private",
+        "secrets.read",
+        "cache",
+        "records",
+        "api.read"
+      ]
+    },
+    {
+      "id": "zerlaxv1.mihon-bridge:relay-panel",
+      "name": "Mihon bridge pages (relay)",
+      "providerId": "zerlaxv1.mihon-bridge:relay",
+      "target": "none",
+      "inputFields": [
+        {
+          "id": "op",
+          "label": "Operation",
+          "kind": "text",
+          "scope": "shared",
+          "required": true,
+          "sortable": false,
+          "filterable": false
+        },
+        {
+          "id": "data",
+          "label": "Data",
+          "kind": "text",
+          "scope": "shared",
+          "required": false,
+          "sortable": false,
+          "filterable": false
+        },
+        {
+          "id": "connectionId",
+          "label": "Connection",
+          "kind": "text",
+          "scope": "shared",
+          "required": false,
+          "sortable": false,
+          "filterable": false
+        }
+      ],
+      "resultFields": [],
+      "durable": false,
+      "permissions": [
+        "api.actions",
+        "records"
+      ]
+    }
+  ]
+}
