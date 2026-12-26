@@ -4,7 +4,9 @@
 
 Read manga in [Caye](https://usecaye.com) with Mihon extensions.
 
-Mihon extensions are Android programs, and Caye plugins only run JavaScript. So an engine, [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server), runs them next to Caye. Once it is started you never need to open it: repositories, extensions and languages are all set in Caye.
+> **Requires [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server)**, a separate program to run next to Caye. The plugin does nothing without it.
+
+Mihon extensions are Android programs, and Caye plugins only run JavaScript. So Suwayomi runs them. Once it is started you never need to open it: repositories, extensions and languages are all set in Caye.
 
 This plugin contains no extension and no manga: you add your own repositories. It is not affiliated with Caye, Mihon, Suwayomi or Keiyoushi.
 
@@ -42,7 +44,15 @@ If Caye also runs in a container, put both on the same Docker network and remove
 
 You also need the **Manga** plugin and a catalog (**AniList** or **MyAnimeList**), both under **Plugins > Browse**.
 
-Download the `.caye.zip` of the [latest release](https://github.com/Zerlaxv1/caye-mihon-bridge/releases/latest). In Caye, open **Plugins > Add plugin** and choose that file. The package is not signed, so Caye asks you to confirm. It also asks you to approve:
+In Caye, under **Plugins**, choose **Add repository** and give this address:
+
+```text
+Zerlaxv1/caye-mihon-bridge
+```
+
+Then install **Mihon bridge** from it. Caye will offer the next versions by itself. You can also download the `.caye.zip` of the [latest release](https://github.com/Zerlaxv1/caye-mihon-bridge/releases/latest) and choose it under **Plugins > Add plugin**.
+
+The package is not signed, so Caye asks you to confirm. It also asks you to approve:
 
 - **code in Caye's pages**: the settings page and the window for choosing a title use Caye's own components;
 - `api.read` and `api.actions`: checking who may change the settings, and starting its own action with the right connection.
@@ -89,7 +99,7 @@ When a site wants to check that you are human, the plugin points to the `webview
 
 A few extensions open their site in a browser built into Suwayomi (`KCEF_ENABLED`). When it is off, they are greyed out, because their chapters cannot open.
 
-No catalog says which ones: the list is in `backend.js` and comes from reading the source of the Keiyoushi extensions. A newer extension, or one from another repository, may be missing.
+No catalog says which ones: the list is in `src/backend/browser.js` and comes from reading the source of the Keiyoushi extensions. A newer extension, or one from another repository, may be missing.
 
 ## Good to know
 
@@ -102,14 +112,22 @@ No catalog says which ones: the list is in `backend.js` and comes from reading t
 
 ## Development
 
-`backend.js` and `assets/panel.mjs` (what shows in Caye) are plain JavaScript, with no build step. The tests use a fake Caye and a fake Suwayomi, and need Node.js 22 or newer:
+Everything is plain JavaScript, in small files:
+
+- `src/backend`: what runs on the server. `index.js` lists what Caye can call.
+- `src/page`: what shows in Caye, that is the settings page and the additions to the window for choosing a title.
+- `test`: the tests, with a fake Caye and a fake Suwayomi.
+
+Caye wants a single `backend.js` and a single `assets/panel.mjs`, so `build.mjs` puts them together with esbuild. With Node.js 22 or newer:
 
 ```sh
-node --test "test/*.test.mjs"
-caye package pack --dir . --out dist/mihon-bridge.caye.zip
+npm install
+npm test
 ```
 
-To try a change on a server, create a link under **Plugins > Development** and run the `caye package dev` command Caye shows, from this folder.
+To try a change on a server, create a link under **Plugins > Development**, run `npm run build`, then the `caye package dev` command Caye shows, from this folder.
+
+To publish a version, change `version` and `releaseNotes` in `manifest.json`, run `npm run release`, publish the ZIP as release `v<version>` on GitHub, and only then push `index.json`.
 
 ## License
 

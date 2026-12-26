@@ -8,6 +8,15 @@ const root = new URL("../", import.meta.url)
 export const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"))
 const code = readFileSync(new URL("backend.js", root), "utf8")
 
+// The same code with shorter waits, so that the tests do not take minutes.
+function withDelays(delays) {
+  return Object.entries(delays).reduce((source, [name, value]) => {
+    const line = new RegExp(`(var ${name} = )[\\d.e]+;`)
+    check(line.test(source), name + " is missing from backend.js")
+    return source.replace(line, `$1${value};`)
+  }, code)
+}
+
 function hostError(codeName, message) {
   return Object.assign(new TypeError(message), { name: "HostError", code: codeName })
 }
@@ -131,7 +140,7 @@ export function createHost({ config = {}, secrets = {}, permissions = manifest.p
       registered[id] = value
     } }
     const sandbox = vm.createContext({ caye, atob, console: { warn: (line) => logs.push(line), log: (line) => logs.push(line), info: (line) => logs.push(line) } })
-    vm.runInContext(code.replace("SEARCH_TIMEOUT_MS = 10000", "SEARCH_TIMEOUT_MS = " + searchTimeoutMs).replace("SEARCH_PATIENCE_MS = 7000", "SEARCH_PATIENCE_MS = " + patienceMs).replace("TITLE_PATIENCE_MS = 2500", "TITLE_PATIENCE_MS = " + titlePatienceMs), sandbox)
+    vm.runInContext(withDelays({ SEARCH_TIMEOUT_MS: searchTimeoutMs, SEARCH_PATIENCE_MS: patienceMs, TITLE_PATIENCE_MS: titlePatienceMs }), sandbox)
     for (const entry of manifest.providers) {
       const made = Object.entries(registered[entry.id]).flatMap(([part, methods]) => Object.keys(methods).map((key) => part + "." + key)).sort()
       check(JSON.stringify(made) === JSON.stringify([...entry.methods].sort()), "methods differ from the manifest")

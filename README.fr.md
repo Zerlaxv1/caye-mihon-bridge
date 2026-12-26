@@ -4,7 +4,9 @@
 
 Lis des mangas dans Caye avec les extensions Mihon.
 
-Les extensions Mihon sont des programmes Android. Caye n'exécute que du JavaScript, donc un moteur, [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server), les fait tourner à côté. Une fois lancé, tu n'as plus besoin de l'ouvrir : dépôts et extensions se règlent dans Caye.
+> **Nécessite [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server)**, un programme à part à lancer à côté de Caye. Sans lui, le plugin ne fait rien.
+
+Les extensions Mihon sont des programmes Android et Caye n'exécute que du JavaScript : c'est donc Suwayomi qui les fait tourner. Une fois lancé, tu n'as plus besoin de l'ouvrir : dépôts et extensions se règlent dans Caye.
 
 Ce plugin ne contient ni extension ni manga : tu ajoutes toi-même tes dépôts. Il n'est affilié ni à Caye, ni à Mihon, ni à Suwayomi, ni à Keiyoushi.
 
@@ -44,7 +46,15 @@ Si Caye tourne lui aussi dans un conteneur, mets les deux sur le même réseau D
 
 Il faut aussi le plugin **Manga** et un catalogue (**AniList** ou **MyAnimeList**), à prendre dans **Plugins > Browse**.
 
-Télécharge le `.caye.zip` de la [dernière version](https://github.com/Zerlaxv1/caye-mihon-bridge/releases/latest). Dans Caye, ouvre **Plugins > Add plugin** et choisis ce fichier. Le paquet n'est pas signé, Caye demande donc de confirmer. Il demande aussi d'approuver :
+Dans Caye, dans **Plugins**, choisis **Add repository** et donne cette adresse :
+
+```text
+Zerlaxv1/caye-mihon-bridge
+```
+
+Installe ensuite **Mihon bridge** depuis ce dépôt. Caye proposera les versions suivantes tout seul. Tu peux aussi télécharger le `.caye.zip` de la [dernière version](https://github.com/Zerlaxv1/caye-mihon-bridge/releases/latest) et le choisir dans **Plugins > Add plugin**.
+
+Le paquet n'est pas signé, Caye demande donc de confirmer. Il demande aussi d'approuver :
 
 - **du code dans les pages de Caye** : la page des réglages et la fenêtre de choix utilisent les composants de Caye ;
 - `api.read` et `api.actions` : retrouver les résultats affichés par Caye, et relancer sa propre action avec la bonne connexion.
@@ -94,7 +104,7 @@ Quand un site veut vérifier que tu es humain, le plugin renvoie vers la page `w
 
 Quelques extensions, comme Japscan ou Scan-Manga, ouvrent le site dans un navigateur intégré à Suwayomi (`KCEF_ENABLED`). S'il est désactivé, elles sont grisées dans les réglages et dans la fenêtre de choix, car leurs chapitres ne peuvent pas s'ouvrir.
 
-Aucun catalogue ne donne cette information : la liste est dans `backend.js`, relevée dans le code des extensions de Keiyoushi. Une extension plus récente, ou d'un autre dépôt, peut donc manquer.
+Aucun catalogue ne donne cette information : la liste est dans `src/backend/browser.js`, relevée dans le code des extensions de Keiyoushi. Une extension plus récente, ou d'un autre dépôt, peut donc manquer.
 
 ## Bon à savoir
 
@@ -106,10 +116,19 @@ Aucun catalogue ne donne cette information : la liste est dans `backend.js`, rel
 
 ## Développement
 
-`backend.js` et `assets/panel.mjs` (ce qui s'affiche dans Caye) sont écrits directement en JavaScript, sans compilation. Les tests utilisent un faux Caye et un faux Suwayomi :
+Tout est en JavaScript, en petits fichiers :
+
+- `src/backend` : ce qui tourne sur le serveur. `index.js` liste ce que Caye peut appeler.
+- `src/page` : ce qui s'affiche dans Caye, c'est-à-dire la page des réglages et les ajouts à la fenêtre de choix.
+- `test` : les tests, avec un faux Caye et un faux Suwayomi.
+
+Caye veut un seul `backend.js` et un seul `assets/panel.mjs` : `build.mjs` les assemble avec esbuild. Avec Node.js 22 ou plus récent :
 
 ```sh
-node --test "test/*.test.mjs"
+npm install
+npm test
 ```
 
-Avec un lien de développement (**Plugins > Development**, identifiant `zerlaxv1.mihon-bridge`), lance dans ce dossier la commande `caye package dev` que Caye affiche.
+Avec un lien de développement (**Plugins > Development**, identifiant `zerlaxv1.mihon-bridge`), lance `npm run build`, puis dans ce dossier la commande `caye package dev` que Caye affiche.
+
+Pour publier une version : change `version` et `releaseNotes` dans `manifest.json`, lance `npm run release`, publie le ZIP dans une release GitHub `v<version>`, et seulement ensuite pousse `index.json`.

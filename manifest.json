@@ -1,9 +1,9 @@
 {
   "id": "zerlaxv1.mihon-bridge",
   "name": "Mihon bridge",
-  "description": "Reads manga from Mihon extensions. Pick extensions on the page of the connection, then pick Mihon bridge under Read from.",
+  "description": "Reads manga from Mihon extensions. Requires a Suwayomi server, which runs the extensions.",
   "publisher": "Zerlaxv1",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "homepage": "https://github.com/Zerlaxv1/caye-mihon-bridge",
   "source": "https://github.com/Zerlaxv1/caye-mihon-bridge",
@@ -66,7 +66,7 @@
       "label": "Suwayomi address",
       "kind": "url",
       "required": true,
-      "hint": "As seen from the Caye server, such as http://127.0.0.1:4567. Everything else is set after connecting."
+      "hint": "Suwayomi is a separate program that runs the extensions. Its address as seen from the Caye server, such as http://127.0.0.1:4567."
     },
     {
       "id": "username",
@@ -82,7 +82,7 @@
       "required": false
     }
   ],
-  "releaseNotes": "First public version.",
+  "releaseNotes": "Can be installed and updated from its repository. Says that Suwayomi is required.",
   "surfaces": [
     {
       "id": "settings",

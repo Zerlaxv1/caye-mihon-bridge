@@ -1,1 +1,6 @@
+node_modules/
 dist/
+
+# Put together from src/ by build.mjs.
+backend.js
+assets/panel.mjs
