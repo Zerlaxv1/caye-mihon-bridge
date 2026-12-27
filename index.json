@@ -4,12 +4,12 @@
     {
       "pluginId": "zerlaxv1.mihon-bridge",
       "name": "Mihon bridge",
-      "version": "0.1.1",
-      "url": "https://github.com/Zerlaxv1/caye-mihon-bridge/releases/download/v0.1.1/zerlaxv1.mihon-bridge-0.1.1.caye.zip",
-      "digest": "90cb5739063173e9870a43e3409ac42c2685562821e13ca4d69dea908a06effa",
+      "version": "0.1.2",
+      "url": "https://github.com/Zerlaxv1/caye-mihon-bridge/releases/download/v0.1.2/zerlaxv1.mihon-bridge-0.1.2.caye.zip",
+      "digest": "938cc4ffef140c43ee67fcadf9b6851bc38780a8b8832d5e9e7084a56f74568b",
       "publisher": "Zerlaxv1",
       "sdk": "^1.0.0",
-      "notes": "Can be installed and updated from its repository. Says that Suwayomi is required.",
+      "notes": "Fewer parts, with clearer names. Covers no longer go missing after deleting the data of the plugin. No more message about the layout of the reader.",
       "description": "Reads manga from Mihon extensions. Requires a Suwayomi server, which runs the extensions.",
       "languages": [
         "mul"
