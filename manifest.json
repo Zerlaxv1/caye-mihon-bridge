@@ -3,7 +3,7 @@
   "name": "Mihon bridge",
   "description": "Reads manga from Mihon extensions. Requires a Suwayomi server, which runs the extensions.",
   "publisher": "Zerlaxv1",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "homepage": "https://github.com/Zerlaxv1/caye-mihon-bridge",
   "source": "https://github.com/Zerlaxv1/caye-mihon-bridge",
@@ -48,15 +48,6 @@
         "server"
       ],
       "requiresConnection": true
-    },
-    {
-      "id": "zerlaxv1.mihon-bridge:relay",
-      "name": "Mihon bridge pages",
-      "methods": [
-        "action.run"
-      ],
-      "kinds": [],
-      "connectionScopes": []
     }
   ],
   "kinds": [],
@@ -82,7 +73,7 @@
       "required": false
     }
   ],
-  "releaseNotes": "Can be installed and updated from its repository. Says that Suwayomi is required.",
+  "releaseNotes": "Fewer parts, with clearer names. Covers no longer go missing after deleting the data of the plugin. No more message about the layout of the reader.",
   "surfaces": [
     {
       "id": "settings",
@@ -102,7 +93,7 @@
   "actions": [
     {
       "id": "zerlaxv1.mihon-bridge:panel",
-      "name": "Mihon bridge pages",
+      "name": "Settings and covers",
       "providerId": "zerlaxv1.mihon-bridge:source",
       "target": "none",
       "inputFields": [
@@ -142,48 +133,8 @@
         "secrets.read",
         "cache",
         "records",
-        "api.read"
-      ]
-    },
-    {
-      "id": "zerlaxv1.mihon-bridge:relay-panel",
-      "name": "Mihon bridge pages (relay)",
-      "providerId": "zerlaxv1.mihon-bridge:relay",
-      "target": "none",
-      "inputFields": [
-        {
-          "id": "op",
-          "label": "Operation",
-          "kind": "text",
-          "scope": "shared",
-          "required": true,
-          "sortable": false,
-          "filterable": false
-        },
-        {
-          "id": "data",
-          "label": "Data",
-          "kind": "text",
-          "scope": "shared",
-          "required": false,
-          "sortable": false,
-          "filterable": false
-        },
-        {
-          "id": "connectionId",
-          "label": "Connection",
-          "kind": "text",
-          "scope": "shared",
-          "required": false,
-          "sortable": false,
-          "filterable": false
-        }
-      ],
-      "resultFields": [],
-      "durable": false,
-      "permissions": [
-        "api.actions",
-        "records"
+        "api.read",
+        "api.actions"
       ]
     }
   ]

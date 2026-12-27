@@ -29,14 +29,11 @@ export function completeWindow({ bridge, page }) {
     row.prepend(cover)
     content.append(site, line)
     const entry = { full, cover, site, line, id: "" }
-    const choose = () => entry.id && adviseOn(entry.id)
-    row.addEventListener("click", choose)
     rows.set(row, entry)
     timer ||= setTimeout(() => fill(dialog).catch((error) => console.warn("Mihon bridge:", error)), 30)
 
     return () => {
       rows.delete(row)
-      row.removeEventListener("click", choose)
       for (const node of [cover, site, line]) node.remove()
       if (title.firstChild?.nodeValue === name) title.firstChild.nodeValue = full
       row.style.opacity = ""
@@ -65,12 +62,6 @@ export function completeWindow({ bridge, page }) {
       entry.line.textContent = more.blocked ? "Can't be opened: Suwayomi's browser is off" : more.problem || summary(more)
       if (more.blocked || (!more.problem && !more.chapters)) row.style.opacity = "0.55"
     })
-  }
-
-  // Some sites join several pages into long images, which Caye shows tiny until the layout is changed.
-  async function adviseOn(id) {
-    const { strips } = await ask(bridge, "format", { id }).catch(() => ({}))
-    if (strips) bridge.toast({ title: "Long images on this site", message: "In the reader, open Reading settings, then pick Continuous scroll and Fit width. Caye remembers it for this manga.", tone: "info" })
   }
 
   return page.watch(WINDOW + " " + ROW, dress)

@@ -2,9 +2,8 @@
 // sandbox. A Suwayomi server runs them, and this plugin talks to its API.
 //
 // Caye starts every call in a fresh VM: anything kept between calls goes in caye.cache.
-import { relay } from "./actions.js"
 import { chapterList } from "./chapters.js"
-import { PROVIDER_ID, RELAY_ID } from "./constants.js"
+import { PROVIDER_ID } from "./constants.js"
 import { find, resolve } from "./pages.js"
 import { panel } from "./panel.js"
 import { messageOf, note } from "./runtime.js"
@@ -29,4 +28,3 @@ caye.register(PROVIDER_ID, {
   source: { search: ready(search), read: ready(read), list: ready(chapterList), find: ready(find), resolve: ready(resolve) },
   action: { run: panel },
 });
-caye.register(RELAY_ID, { action: { run: relay } });

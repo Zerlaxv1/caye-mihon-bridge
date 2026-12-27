@@ -57,7 +57,7 @@ Installe ensuite **Mihon bridge** depuis ce dépôt. Caye proposera les versions
 Le paquet n'est pas signé, Caye demande donc de confirmer. Il demande aussi d'approuver :
 
 - **du code dans les pages de Caye** : la page des réglages et la fenêtre de choix utilisent les composants de Caye ;
-- `api.read` et `api.actions` : retrouver les résultats affichés par Caye, et relancer sa propre action avec la bonne connexion.
+- `api.read` et `api.actions` : vérifier qui a le droit de changer les réglages, et relancer sa propre action avec la bonne connexion.
 
 ### 3. Connecter Suwayomi
 

@@ -112,7 +112,7 @@ test("the pages use Caye's own components and no build step", async () => {
   const watched = []
   module.default({ page: { watch: (selector) => watched.push(selector) } })
   assert.deepEqual(watched, ['[data-slot="title-match-dialog"] button[data-slot="item"]'])
-  for (const surface of manifest.surfaces) assert.deepEqual([surface.uiMode, surface.asset], ["trusted", "assets/panel.mjs"])
+  assert.deepEqual(manifest.surfaces.map((surface) => [surface.uiMode, surface.asset]), [["trusted", "assets/panel.mjs"], ["trusted", "assets/panel.mjs"]])
 })
 
 test("a first search sets things up too, then stops checking", async () => {
@@ -300,7 +300,6 @@ test("searches leave host slots free for readers", async () => {
 })
 
 const PANEL = manifest.id + ":panel"
-const RELAY = manifest.id + ":relay-panel"
 const text = (value) => ({ kind: "text", text: value })
 async function page(host, op, data = {}, { actionId = PANEL, connection = "test", named } = {}) {
   const fields = { op: text(op), data: text(JSON.stringify(data)), ...(named && { connectionId: text(named) }) }
@@ -395,7 +394,6 @@ test("Caye's window gets covers and chapters", async () => {
   assert.ok(title.chapters > 2)
   const french = title.languages.find((entry) => entry.lang === "fr")
   assert.deepEqual([french.first, french.last], [1, 10.1])
-  assert.deepEqual(await page(host, "format", { id }), { strips: false })
   assert.match((await page(host, "nothing")).error, /Unknown operation/)
 })
 
@@ -414,29 +412,21 @@ test("one slow site does not hold back the covers and chapters of the others", a
 
 test("pages reach Suwayomi although Caye starts their actions without a connection", async () => {
   const host = connect({ extensions: "mangadex" })
-  const page_ = (op, data, connection) => page(host, op, data, { actionId: RELAY, connection: "", named: connection })
-  assert.match((await page(host, "find", { q: "one piece" }, { connection: "" })).error, /Connect Mihon bridge/)
+  const page_ = (op, data, connection) => page(host, op, data, { connection: "", named: connection })
   assert.deepEqual((await page_("settings", {}, "test")).chosen, ["all.mangadex"])
   // Caye's window names no connection. The one of the last search is used.
-  assert.match((await page_("find", { q: "one piece" })).error, /not found/i)
+  assert.match((await page_("find", { q: "one piece" })).error, /Connect Mihon bridge/)
   const shown = await search(host)
   server.state.searches = []
   const { items } = await page_("find", { q: " One Piece " })
   assert.deepEqual(items, shown.items.map((item) => ({ id: item.ref.nativeId, name: item.name })))
   assert.deepEqual(server.state.searches, []) // Remembered, not searched again.
   assert.equal((await page_("find", { q: "other" })).items.length, shown.items.length)
-})
-
-test("tall images are recognised in every format", async () => {
-  const host = connect({ extensions: "mangadex" })
-  const id = (await search(host)).items[0].ref.nativeId
-  const be = (value) => [value >> 8, value & 255], le = (value) => [value & 255, value >> 8]
-  const jpeg = (w, h) => Buffer.from([255, 216, 255, 224, 0, 4, 0, 0, 255, 192, 0, 11, 8, ...be(h), ...be(w), 1, 0, 0, 0])
-  const webp = (w, h) => Buffer.concat([Buffer.from("RIFF0000WEBPVP8X"), Buffer.from([10, 0, 0, 0, 0, 0, 0, 0, ...le(w - 1), 0, ...le(h - 1), 0])])
-  for (const [image, strips] of [[jpeg(584, 5278), true], [jpeg(900, 1350), false], [webp(584, 5278), true], [webp(900, 1350), false]]) {
-    server.state.image = image
-    assert.deepEqual(await page(host, "format", { id }), { strips })
-  }
+  // "Delete data" in Caye forgets it. The next search brings it back.
+  host.deleteData()
+  assert.match((await page_("find", { q: "one piece" })).error, /Connect Mihon bridge/)
+  await search(host)
+  assert.equal((await page_("find", { q: "one piece" })).error, undefined)
 })
 
 test("manifest follows the documented rules", () => {

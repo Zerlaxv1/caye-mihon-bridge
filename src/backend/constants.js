@@ -3,8 +3,6 @@ export var PROVIDER_ID = "zerlaxv1.mihon-bridge:source";
 
 export var PAGES_ID = "pages";
 
-export var RELAY_ID = "zerlaxv1.mihon-bridge:relay";
-
 export var PANEL_ACTION = "zerlaxv1.mihon-bridge:panel";
 
 // Filled in from manifest.json by build.mjs.

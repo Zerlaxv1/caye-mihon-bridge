@@ -131,9 +131,8 @@ export function createHost({ config = {}, secrets = {}, permissions = manifest.p
     },
   }
 
-  async function call(method, input, connectionId = "test") {
+  async function call(method, input, connectionId = "test", nested = false) {
     const [group, name] = method.split(".")
-    const relayed = method === "action.run" && input.actionId === "zerlaxv1.mihon-bridge:relay-panel"
     const registered = {}
     const caye = { ...helpers, register: (id, value) => {
       check(manifest.providers.some((entry) => entry.id === id), "unknown provider " + id)
@@ -170,7 +169,11 @@ export function createHost({ config = {}, secrets = {}, permissions = manifest.p
         requests.push(JSON.parse(JSON.stringify({ operation, path, body })))
         if (operation === "getMe") return { role }
         if (operation === "setTitleSource") return { entries: [] }
-        if (operation === "runAction") return call("action.run", { actionId: path.actionId, input: body.input, targetIds: [] }, body.connectionId)
+        if (operation === "runAction") {
+          need("api.actions")
+          check(!nested, "an action may only start another one level deep")
+          return call("action.run", { actionId: path.actionId, input: body.input, targetIds: [] }, body.connectionId, true)
+        }
         throw hostError("not_found", operation)
       },
       cache: {
@@ -178,13 +181,13 @@ export function createHost({ config = {}, secrets = {}, permissions = manifest.p
         set: async ({ key, value }) => { need("cache"); check(value.kind === "text", "cache value"); cache.set(key, value) },
       },
     })
-    const connected = connectionId && !relayed
+    const connected = Boolean(connectionId)
     const context = { config: connected ? config : {}, deadline: new Date(Date.now() + deadlineMs).toISOString(), connectionId: connected ? connectionId : undefined, abilities: permissions }
-    const result = await registered[manifest.providers[relayed ? 1 : 0].id][group][name](context, input)
+    const result = await registered[manifest.providers[0].id][group][name](context, input)
     const plain = JSON.parse(JSON.stringify(result))
     validators[name]?.(plain, input)
     return plain
   }
 
-  return { call, cache, logs, stats, requests, saved: () => saved, makeBusy: (count) => { busyAnswers = count } }
+  return { call, cache, logs, stats, requests, saved: () => saved, deleteData: () => { saved = null; remembered = null }, makeBusy: (count) => { busyAnswers = count } }
 }

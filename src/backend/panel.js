@@ -1,12 +1,11 @@
 // What the pages in src/page can ask for.
-import { field, reply } from "./actions.js"
+import { field, reply, startAgain } from "./actions.js"
 import { browserNeed } from "./browser.js"
 import { list } from "./chapters.js"
 import { ICON_PATH, MAX_COVER, PROVIDER_ID, TITLE_PATIENCE_MS, TITLE_TIMEOUT_MS, VERSION } from "./constants.js"
 import { matchExtensions, readyExtensions } from "./extensions.js"
 import { parseIds } from "./ids.js"
-import { imageSize, picture } from "./images.js"
-import { loadPages } from "./pages.js"
+import { picture } from "./images.js"
 import { QUERY_AVAILABLE, QUERY_FLARESOLVERR_OFF, QUERY_PANEL, QUERY_REMOVE_REPO, QUERY_UPDATE } from "./queries.js"
 import { cacheGet, failure, messageOf, note } from "./runtime.js"
 import { search } from "./search.js"
@@ -119,6 +118,7 @@ var PANEL = {
     await caye.records.set({
       key: "settings",
       scope: "server",
+      label: "Mihon extensions",
       value: {
         kind: "object",
         object: {
@@ -207,16 +207,6 @@ var PANEL = {
     });
     return { titles: found };
   },
-
-  // Some sites join several pages into one tall image, which Caye shows tiny until the layout is changed.
-  format: async function (context, input) {
-    var rows = (await list(context, { providerId: PROVIDER_ID, type: "manga", nativeId: String(input.id) })).installments;
-    if (rows.length === 0) return { strips: false };
-    var paths = await loadPages(context, rows[0].ref);
-    var image = await picture(context, paths[Math.min(1, paths.length - 1)]);
-    var size = image && imageSize(image.slice(image.indexOf(",") + 1));
-    return { strips: !!size && size.height > size.width * 3 };
-  },
 };
 
 // Failures are part of the answer, so that the page can show the real message.
@@ -224,6 +214,7 @@ export async function panel(context, input) {
   var name = field(input, "op");
   var started = Date.now();
   try {
+    if (!context.connectionId) return await startAgain(input);
     var merged = await withSettings(context);
     if (!Object.prototype.hasOwnProperty.call(PANEL, name)) throw failure("unsupported", "Unknown operation.");
     if (!settings(merged).url) throw failure("needs-auth", "Connect Mihon bridge under Plugins > Connected services first.");
